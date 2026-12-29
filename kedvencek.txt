@@ -1,0 +1,7 @@
+# Ezekhez a papírokhoz minden futáskor külön is lekéri a híreket.
+# Soronként egy, a Lightyear szerinti formában: TICKER:TŐZSDE
+AAPL:NASDAQ
+NVDA:NASDAQ
+MSFT:NASDAQ
+OTP:BUX
+RICHTER:BUX

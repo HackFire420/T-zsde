@@ -1,0 +1,44 @@
+name: Frissítés
+on:
+  workflow_dispatch:
+  schedule:            # negyedóránként hírek; az árakat a script 3 óránként kéri le
+    - cron: "7,22,37,52 * * * *"
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: frissites
+jobs:
+  frissites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.kozzetetel.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v6
+        with:
+          path: allapot
+          key: allapot-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: allapot-
+      - run: pip install -r requirements.txt
+      - run: python frissit.py --auto
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Napló mentése
+        run: |
+          git config user.name "frissites"
+          git config user.email "actions@users.noreply.github.com"
+          git add naplo
+          git diff --cached --quiet || (git commit -m "Napi napló" && git push) || echo "A napló mentése kimaradt"
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: kozzetetel
+        uses: actions/deploy-pages@v5

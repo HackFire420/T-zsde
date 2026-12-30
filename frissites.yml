@@ -1,4 +1,4 @@
-name: Frissítés
+name: .github/workflows/frissites.yml
 on:
   workflow_dispatch:
   schedule:            # negyedóránként hírek; az árakat a script 3 óránként kéri le
